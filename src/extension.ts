@@ -458,11 +458,19 @@ function getWebviewContent(): string {
                 border: 1px solid var(--vscode-panel-border);
                 border-radius: 6px;
                 cursor: pointer;
-                transition: all 0.2s;
+                transition: background 0.15s ease, border-color 0.15s ease,
+                    box-shadow 0.15s ease, transform 0.15s ease;
                 text-align: center;
             }
             .preset-card:hover {
                 background: var(--vscode-list-hoverBackground);
+                border-color: var(--vscode-focusBorder);
+                transform: translateY(-1px);
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            }
+            .preset-card:focus-visible {
+                outline: 1px solid var(--vscode-focusBorder);
+                outline-offset: 1px;
                 border-color: var(--vscode-focusBorder);
             }
             .preset-card.selected {
@@ -825,11 +833,19 @@ function getWebviewContent(): string {
             });
 
             document.querySelectorAll('.preset-card').forEach(card => {
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('role', 'button');
                 card.addEventListener('click', () => {
                     document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
                     card.classList.add('selected');
                     selectedPreset = card.dataset.preset;
                     document.getElementById('apply-preset').click();
+                });
+                card.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        card.click();
+                    }
                 });
             });
 
